@@ -1,0 +1,1 @@
+# Nhom6_TruyXuatNongSan_ChatbotAI
