@@ -1,1 +1,2 @@
 # Nhom6_TruyXuatNongSan_ChatbotAI
+Test git
