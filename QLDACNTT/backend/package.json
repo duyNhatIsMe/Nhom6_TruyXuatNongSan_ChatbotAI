@@ -1,0 +1,43 @@
+{
+  "name": "nongsan-trace-d4t-backend",
+  "version": "1.0.0",
+  "description": "Backend API cho Website truy xuất nguồn gốc nông sản bằng mã QR tích hợp chatbot AI - Nhóm 6 D4T (QL29-W)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "seed:reset": "node src/scripts/seed.js --reset",
+    "test": "node --test tests/api.test.js",
+    "benchmark:chatbot": "node scripts/benchmark_chatbot.js"
+  },
+  "keywords": [
+    "traceability",
+    "qr-code",
+    "agriculture",
+    "chatbot",
+    "express"
+  ],
+  "author": "Kha Huu Toan - Nhom 6 D4T",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.12.0",
+    "pdfkit": "^0.15.2",
+    "qrcode": "^1.5.4",
+    "sql.js": "^1.12.0",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}

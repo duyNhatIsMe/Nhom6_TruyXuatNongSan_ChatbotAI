@@ -1,0 +1,40 @@
+# ==============================================================================
+# Dockerfile Backend — Node.js + Express API
+# Dự án: Website truy xuất nguồn gốc nông sản bằng mã QR tích hợp chatbot AI
+# Nhóm 6 (D4T) — QL29-W — HUTECH
+# Build context: thư mục gốc dự án (.)
+# ==============================================================================
+FROM node:20-alpine AS runtime
+
+WORKDIR /app/backend
+
+# Cài đặt công cụ nhẹ phục vụ healthcheck
+RUN apk add --no-cache curl tzdata \
+    && cp /usr/share/zoneinfo/Asia/Ho_Chi_Minh /etc/localtime \
+    && echo "Asia/Ho_Chi_Minh" > /etc/timezone
+
+# Cài đặt dependencies production trước để tận dụng layer cache
+COPY backend/package*.json ./
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
+
+# Sao chép mã nguồn backend và thư mục database (schema + seed)
+COPY backend/ ./
+COPY database/ /app/database/
+
+# Đảm bảo thư mục dữ liệu và ảnh upload tồn tại, cấp quyền cho user không phải root
+RUN mkdir -p /app/backend/uploads/images /app/database /app/backups \
+    && chown -R node:node /app
+
+USER node
+
+ENV NODE_ENV=production
+ENV PORT=4000
+ENV DB_CLIENT=sqlite
+ENV SQLITE_PATH=/app/database/nongsan_trace.sqlite
+
+EXPOSE 4000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD curl -fsS http://localhost:4000/api/chatbot/status > /dev/null || exit 1
+
+CMD ["node", "src/server.js"]
