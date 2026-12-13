@@ -1,0 +1,96 @@
+# ==============================================================================
+# Docker Compose — Triển khai Fullstack (Frontend Nginx + Backend Node.js + DB)
+# Dự án: Website truy xuất nguồn gốc nông sản bằng mã QR tích hợp chatbot AI
+# Nhóm 6 (D4T) — QL29-W — HUTECH
+#
+# Cách chạy mặc định (SQLite 0đ, chạy ngay không cần cấu hình thêm):
+#   docker compose up -d --build
+#   Mở trình duyệt: http://localhost:8080  (Swagger: http://localhost:8080/api-docs)
+#
+# Cách chạy kèm MySQL 8 thật (khi triển khai lên VPS / môi trường production):
+#   DB_CLIENT=mysql MYSQL_HOST=mysql docker compose --profile mysql up -d --build
+# ==============================================================================
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    container_name: d4t-nongsan-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      JWT_SECRET: ${JWT_SECRET:-d4t-nongsan-change-this-secret-key-2026}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      DB_CLIENT: ${DB_CLIENT:-sqlite}
+      SQLITE_PATH: /app/database/nongsan_trace.sqlite
+      MYSQL_HOST: ${MYSQL_HOST:-mysql}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
+      MYSQL_USER: ${MYSQL_USER:-d4t_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-d4t_pass_2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nongsan_trace_d4t}
+      LLM_PROVIDER: ${LLM_PROVIDER:-local_grounded}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      QR_SCAN_COOLDOWN_SECONDS: ${QR_SCAN_COOLDOWN_SECONDS:-60}
+    volumes:
+      - ./database:/app/database
+      - ./backend/uploads:/app/backend/uploads
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    networks:
+      - d4t-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    container_name: d4t-nongsan-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - d4t-net
+
+  # Dịch vụ MySQL 8 tùy chọn (kích hoạt bằng: docker compose --profile mysql up -d)
+  mysql:
+    image: mysql:8.0
+    container_name: d4t-nongsan-mysql
+    profiles: ["mysql"]
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-d4t_root_2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nongsan_trace_d4t}
+      MYSQL_USER: ${MYSQL_USER:-d4t_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-d4t_pass_2026}
+      TZ: Asia/Ho_Chi_Minh
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema_mysql.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    ports:
+      - "${MYSQL_HOST_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - d4t-net
+
+volumes:
+  mysql_data:
+
+networks:
+  d4t-net:
+    driver: bridge

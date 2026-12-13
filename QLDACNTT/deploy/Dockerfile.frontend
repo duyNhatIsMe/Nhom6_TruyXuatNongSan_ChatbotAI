@@ -1,0 +1,41 @@
+# ==============================================================================
+# Dockerfile Frontend — Multi-stage ReactJS (Vite) + Nginx
+# Dự án: Website truy xuất nguồn gốc nông sản bằng mã QR tích hợp chatbot AI
+# Nhóm 6 (D4T) — QL29-W — HUTECH
+# Build context: thư mục gốc dự án (.)
+# ==============================================================================
+
+# Giai đoạn 1: Build mã nguồn React + TailwindCSS
+FROM node:20-alpine AS builder
+
+WORKDIR /app/frontend
+
+COPY frontend/package*.json ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+COPY frontend/ ./
+
+ARG VITE_API_BASE_URL=""
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+RUN npm run build
+
+# Giai đoạn 2: Phục vụ bản tĩnh qua Nginx + Reverse Proxy tới Backend
+FROM nginx:1.27-alpine AS runtime
+
+RUN apk add --no-cache curl tzdata \
+    && cp /usr/share/zoneinfo/Asia/Ho_Chi_Minh /etc/localtime \
+    && echo "Asia/Ho_Chi_Minh" > /etc/timezone
+
+# Cấu hình Nginx chuẩn SPA + Proxy /api, /uploads, /api-docs
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Sao chép kết quả build Vite
+COPY --from=builder /app/frontend/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS http://localhost/healthz > /dev/null || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]
