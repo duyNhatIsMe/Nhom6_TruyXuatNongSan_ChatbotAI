@@ -1,0 +1,34 @@
+issue_key,issue_priority,issue_type,issue_summary
+D4T-1,Medium,Epic,Frontend UI
+D4T-10,Medium,Epic,AI Chatbot
+D4T-11,Medium,Epic,Reports & Administration
+D4T-12,Medium,Epic,Backend API
+D4T-13,Medium,Epic,Testing Deployment
+D4T-14,Medium,Story,Xem trang chủ
+D4T-15,Medium,Story,Đăng ký và đăng nhập
+D4T-16,Medium,Story,Quản lý người dùng
+D4T-17,Medium,Story,Quản lý nông trại và sản phẩm
+D4T-18,Medium,Story,Quản lý lô hàng
+D4T-19,Medium,Story,Ghi nhật ký sản xuất
+D4T-20,Medium,Story,Tạo và in mã QR
+D4T-21,Medium,Story,Truy xuất nguồn gốc
+D4T-22,Medium,Story,Hỏi đáp với chatbot
+D4T-23,Medium,Story,Quản lý chatbot
+D4T-24,Medium,Story,Xem thống kê và xuất báo cáo
+D4T-25,Medium,Story,Báo cáo lô hàng nghi vấn
+D4T-26,Medium,Task,Khảo sát dữ liệu
+D4T-27,Medium,Task,Thiết kế giao diện
+D4T-28,Medium,Task,Thiết kế database
+D4T-29,Medium,Task,Tạo API tài khoản
+D4T-3,Medium,Epic,Farm & Product Management
+D4T-30,Medium,Task,Tạo API nông sản và lô hàng
+D4T-31,Medium,Task,Tạo API QR và truy xuất
+D4T-32,Medium,Task,Tạo trang quản lý
+D4T-33,Medium,Task,Tạo trang truy xuất
+D4T-34,Medium,Task,Tích hợp chatbot
+D4T-35,Medium,Task,Tạo trang thống kê và quản trị
+D4T-36,Medium,Task,Viết test case và kiểm thử
+D4T-37,Medium,Task,Deploy và bàn giao website
+D4T-7,Medium,Epic,User Account
+D4T-8,Medium,Epic,Batch & Production Log
+D4T-9,Medium,Epic,QR & Traceability
