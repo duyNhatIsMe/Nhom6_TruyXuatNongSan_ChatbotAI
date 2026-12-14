@@ -20,6 +20,16 @@ async function startServer() {
     console.log(`[API] Tài liệu Swagger OpenAPI: http://localhost:${env.port}/api-docs`);
   });
 
+  server.once('error', async (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error('[API] Cổng ' + env.port + ' đang được sử dụng. Kiểm tra backend đang chạy hoặc đổi PORT trong backend/.env rồi khởi động lại backend và Vite.');
+    } else {
+      console.error('[API] Không thể mở máy chủ:', err);
+    }
+    process.exitCode = 1;
+    await db.closeDatabase();
+  });
+
   const shutdown = async () => {
     server.close(async () => {
       await db.closeDatabase();
